@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b46">
+<title>Conflict Handling Style Questionnaire</title>
+<style>
+:root{--navy:#102b46;--blue:#1f5278;--orange:#f28c28;--ink:#203040;--muted:#64748b;--line:#dbe3ea;--bg:#f3f6f9;--white:#fff}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+header{background:var(--navy);color:#fff;padding:26px 18px}
+.head{max-width:900px;margin:auto}.eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#c7d8e6}
+h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:7px 0 8px}.sub{color:#e0eaf2;margin:0;max-width:720px}
+main{max-width:900px;margin:24px auto;padding:0 14px 48px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,30px);box-shadow:0 5px 20px rgba(16,43,70,.05);margin-bottom:18px}
+h2{color:var(--navy);font-size:22px;margin:0 0 12px}h3{color:var(--navy);margin:0 0 6px}
+p{margin:8px 0}.muted{color:var(--muted);font-size:14px}
+.note{background:#fff7ed;border-left:4px solid var(--orange);padding:12px 14px;border-radius:8px;margin:16px 0}
+button{border:0;border-radius:10px;background:var(--orange);color:#1b2b3a;font-weight:700;padding:13px 20px;font-size:16px;cursor:pointer}
+button.secondary{background:#e8eef3;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.choice:focus-within,input:focus-visible{outline:3px solid #80b8df;outline-offset:3px}
+.progressrow{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;margin-bottom:10px}
+.track{height:8px;background:#e8eef3;border-radius:20px;overflow:hidden;margin-bottom:24px}.fill{height:100%;width:0;background:var(--orange);transition:width .2s}
+.question{font-size:19px;font-weight:700;color:var(--navy);margin-bottom:18px}
+.choice{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;cursor:pointer;background:#fff}
+.choice:has(input:checked){border-color:var(--blue);background:#eef5fa}
+.choice input{margin-top:4px;accent-color:var(--blue);width:18px;height:18px;flex:0 0 auto}
+.letter{font-weight:700;color:var(--orange);min-width:22px}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.hidden{display:none!important}
+.resultgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
+.score{border:1px solid var(--line);border-radius:12px;padding:14px}.score strong{display:block;font-size:27px;color:var(--navy)}.score span{font-size:13px;color:var(--muted)}
+.bar{height:9px;background:#edf1f4;border-radius:20px;margin-top:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.style{border-top:1px solid var(--line);padding:15px 0}.style p{margin:5px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 14px 24px}
+input[type=url]{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:15px;margin:8px 0 12px}
+#qrcode{margin-top:16px;display:flex;justify-content:center;min-height:10px}#qrcode img,#qrcode canvas{max-width:100%;height:auto!important}
+.smallprint{font-size:12px;color:var(--muted)}
+@media print{header,.no-print,#intro,#qrPanel,footer{display:none!important}body{background:#fff}.panel{box-shadow:none;border:0}main{margin:0;max-width:none}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="eyebrow">Participant questionnaire</div><h1>How Do You Handle Conflict?</h1><p class="sub">A 30-item reflection on the ways you typically respond when your wishes differ from another person's.</p></div></header>
+<main>
+<section class="panel" id="intro">
+<h2>Before you begin</h2>
+<p>For each pair of statements, select the one that is <strong>more characteristic of how you usually behave</strong> when you and another person have differing wishes.</p>
+<p>Sometimes neither statement may feel exactly right. Choose the one you would be more likely to use.</p>
+<div class="note"><strong>There are no right or wrong answers.</strong> All five conflict-handling modes can be useful, depending on the situation. Respond based on your usual behaviour, rather than how you think you should respond.</div>
+<p class="muted">Allow approximately 7–10 minutes. Your responses are scored in this browser and are not sent to a central database.</p>
+<button id="startBtn">Start questionnaire</button>
+</section>
+
+<section class="panel hidden" id="quiz" aria-live="polite">
+<div class="progressrow"><span id="progressText">Question 1 of 30</span><span id="answeredText">0 answered</span></div>
+<div class="track"><div class="fill" id="progressFill"></div></div>
+<div class="question" id="questionNumber">1. Choose the statement that is more like you.</div>
+<label class="choice" id="choiceA"><input type="radio" name="answer" value="A"><span class="letter">A.</span><span id="textA"></span></label>
+<label class="choice" id="choiceB"><input type="radio" name="answer" value="B"><span class="letter">B.</span><span id="textB"></span></label>
+<div class="actions"><button class="secondary" id="prevBtn">Previous</button><button id="nextBtn" disabled>Next question</button></div>
+</section>
+
+<section class="panel hidden" id="results">
+<h2>Your conflict-handling profile</h2>
+<p id="resultIntro">Your scores show how frequently each mode appeared in your responses.</p>
+<div class="resultgrid" id="scoreCards"></div>
+<div id="interpretations"></div>
+<div class="note"><strong>How to use these results:</strong> This profile is a reflection aid, not a fixed label or a measure of capability. The most useful mode depends on the issue, the people involved, the time available and the outcome required. You can use all five modes.</div>
+<div class="actions no-print"><button id="retakeBtn" class="secondary">Retake questionnaire</button><button id="printBtn">Print / save results</button></div>
+</section>
+
+<section class="panel" id="qrPanel">
+<h2>Generate a participant QR code</h2>
+<p>After you publish this HTML file online, paste its public URL below to create a QR code for participants. They can scan it with their phone camera.</p>
+<label for="pageUrl"><strong>Published assessment URL</strong></label>
+<input id="pageUrl" type="url" placeholder="https://your-site.com/conflict-questionnaire.html">
+<button id="makeQr">Generate QR code</button>
+<div id="qrcode"></div>
+<p class="smallprint">The QR code points to the URL you enter. A QR code cannot open a file that exists only on your computer. Publish the HTML first using a web host such as GitHub Pages, Netlify or your organisation's LMS/web server.</p>
+</section>
+</main>
+<footer>For learning and development use. Individual responses remain in the participant's browser; this page does not collect or transmit participant data.</footer>
+
+<script>
+// The scoring key below follows the A/B allocations in the supplied questionnaire's scoring grid.
+// Each selected response contributes one point to one of the five modes.
+const questions = [
+["There are times when I let others take responsibility for solving the problem.","Rather than negotiate the things on which we disagree, I try to stress those things upon which we both agree."],
+["I try to find a compromise solution.","I attempt to deal with all of another's and my concerns."],
+["I am usually firm in pursuing my goals.","I might try to soothe the other's feelings and preserve our relationship."],
+["I try to find a compromise solution.","I sometimes sacrifice my own wishes for the wishes of the other person."],
+["I consistently seek the other's help in working out a solution.","I try to do what is necessary to avoid useless tensions."],
+["I try to avoid creating unpleasantness for myself.","I try to win my position."],
+["I try to postpone the issue until I have had some time to think about it.","I give up some points in exchange for others."],
+["I am usually firm in pursuing my goals.","I attempt to get all concerns and issues immediately out in the open."],
+["I feel that differences are not always worrying about.","I make some effort to get my way."],
+["I am firm in pursuing my goals.","I try to find a compromise solution."],
+["I attempt to get all concerns and issues immediately out in the open.","I might try to soothe the other's feelings and preserve our relationship."],
+["I sometimes avoid taking positions which would create controversy.","I will let another have some of their positions if they lets me have some of mine."],
+["I propose middle ground.","I press to get my points made."],
+["I tell another my ideas and ask them for theirs.","I try to show him the logic and benefits of my position."],
+["I might try to soothe the other's feelings and preserve our relationship.","I try to do what is necessary to avoid tension."],
+["I try not to hurt the other's feelings.","I try to convince the other person of the merits of my position."],
+["I am usually firm in pursuing my goals.","I try to do what is necessary to avoid useless tensions."],
+["If it makes the other person happy, I might let them maintain their views.","I will let the other person have some of their positions if they let me have some of mine."],
+["I try to get all concerns and issues immediately out in the open.","I try to postpone the issue until I have had some time to think it over."],
+["I attempt to immediately work through our differences.","I try to find a fair combination of gains and losses for both of us."],
+["In approaching negotiations, I try to be considerate of the other person's feelings.","I always lean toward a direct discussion of the problem."],
+["I try to find a position that is intermediate between mine and another person's.","I assert my wishes."],
+["I am often concerned with satisfying all my wishes.","There are times when I let others take responsibility for solving problems."],
+["If the other's position seems important to them, I would try to meet their wishes.","I try to get the other person to settle for a compromise."],
+["I try to show the other person the logic and benefits of my position.","In approaching negotiations, I try to be considerate of the other person's wishes."],
+["I propose a middle ground.","I am nearly always concerned with satisfying all my wishes."],
+["I sometimes avoid taking positions that would create controversy.","If it makes the other person happy, I might let them maintain their views."],
+["I am usually firm in pursuing my goals.","I feel that differences are not always worth worrying about."],
+["I propose middle ground.","I feel that differences are not always worth worrying about."],
+["I try not to hurt the other person's feelings.","I always share the problem with the other person so that we can work it out."]
+];
+const modes = {
+ "Competing": {desc:"(Forcing)", use:"Useful when quick, decisive action is vital; when an important or unpopular decision must be implemented; when an issue is vital and you are confident in your position; or to protect yourself from people who take advantage.",key:{A:[3,8,10,13,14,17,22,25,28],B:[6,9,16]}},
+ "Collaborating": {desc:"(Problem solving)", use:"Useful when both sets of concerns are too important to compromise; when you want to learn or test assumptions; to combine different perspectives; to build commitment; or to work through difficult feelings.",key:{A:[5,11,14,19,20,23],B:[2,8,21,26,28,30]}},
+ "Compromising": {desc:"(Sharing)", use:"Useful when goals are moderately important; when parties with equal power have incompatible goals; for temporary settlements; under time pressure; or as a fallback when collaboration or competition is not working.",key:{A:[2,4,13,22,26,29],B:[7,10,12,18,20,24]}},
+ "Avoiding": {desc:"(Withdrawal)", use:"Useful when an issue is trivial or less important than other priorities; when the potential damage of confrontation outweighs the benefit; to let people cool down; when more information is needed; or when someone else can resolve it more effectively.",key:{A:[1,7,9,12,27],B:[5,6,15,17,19,23,29]}},
+ "Accommodating": {desc:"(Smoothing)", use:"Useful when the issue matters more to the other person; when preserving harmony is especially important; when others can resolve the issue more effectively; or when allowing someone to learn through experience is valuable.",key:{A:[15,16,18,21,24,30],B:[1,3,4,11,25,27]}}
+};
+let answers = Array(30).fill(null), current = 0;
+const $ = id => document.getElementById(id);
+function show(id){$(id).classList.remove('hidden')} function hide(id){$(id).classList.add('hidden')}
+function renderQuestion(){
+ const [a,b]=questions[current];
+ $('questionNumber').textContent=`${current+1}. Choose the statement that is more like you.`;
+ $('textA').textContent=a; $('textB').textContent=b;
+ document.querySelectorAll('input[name="answer"]').forEach(r=>r.checked=r.value===answers[current]);
+ $('progressText').textContent=`Question ${current+1} of 30`;
+ $('answeredText').textContent=`${answers.filter(Boolean).length} answered`;
+ $('progressFill').style.width=`${(answers.filter(Boolean).length/30)*100}%`;
+ $('prevBtn').disabled=current===0;
+ $('nextBtn').textContent=current===29?'See my results':'Next question';
+ $('nextBtn').disabled=!answers[current];
+}
+function score(){
+ const totals={}; Object.keys(modes).forEach(m=>totals[m]=0);
+ Object.entries(modes).forEach(([mode,obj])=>{
+   ['A','B'].forEach(letter=>obj.key[letter].forEach(n=>{if(answers[n-1]===letter)totals[mode]++;}));
+ });
+ return totals;
+}
+function showResults(){
+ const totals=score(), max=Math.max(...Object.values(totals));
+ $('scoreCards').innerHTML=Object.entries(totals).map(([m,v])=>`<div class="score"><span>${m} ${modes[m].desc}</span><strong>${v}<small style="font-size:14px;color:#64748b"> / 12</small></strong><div class="bar"><i style="width:${v/12*100}%"></i></div></div>`).join('');
+ const top=Object.entries(totals).filter(([,v])=>v===max).map(([m])=>m);
+ $('resultIntro').textContent=`Your highest score${top.length>1?'s are':' is'} ${top.join(' and ')}. Scores indicate the modes represented most often in your choices; they are not a ranking of good or bad behaviour.`;
+ $('interpretations').innerHTML=Object.entries(modes).map(([m,o])=>`<div class="style"><h3>${m} <span class="muted">${o.desc}</span></h3><p>${o.use}</p></div>`).join('');
+ hide('quiz');show('results');window.scrollTo({top:0,behavior:'smooth'});
+}
+$('startBtn').onclick=()=>{hide('intro');hide('qrPanel');show('quiz');renderQuestion();window.scrollTo({top:0,behavior:'smooth'});};
+document.querySelectorAll('input[name="answer"]').forEach(r=>r.onchange=()=>{answers[current]=r.value;renderQuestion();});
+$('prevBtn').onclick=()=>{if(current>0){current--;renderQuestion();}};
+$('nextBtn').onclick=()=>{if(!answers[current])return;if(current<29){current++;renderQuestion();}else if(answers.every(Boolean)){showResults();}};
+$('retakeBtn').onclick=()=>{answers=Array(30).fill(null);current=0;hide('results');show('intro');show('qrPanel');window.scrollTo({top:0,behavior:'smooth'});};
+$('printBtn').onclick=()=>window.print();
+$('makeQr').onclick=()=>{
+ const url=$('pageUrl').value.trim(), target=$('qrcode');target.innerHTML='';
+ try{new URL(url); if(!/^https?:$/.test(new URL(url).protocol))throw Error();}
+ catch(e){target.innerHTML='<p class="muted">Please enter a valid public http:// or https:// URL.</p>';return;}
+ if(!window.QRCode){target.innerHTML='<p class="muted">QR library could not load. Check your internet connection and refresh the page.</p>';return;}
+ new QRCode(target,{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body>
+</html>
